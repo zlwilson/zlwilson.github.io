@@ -7,7 +7,7 @@ a, p, li { overflow-wrap: anywhere; }
 :focus-visible { outline: 2px solid #017B76; outline-offset: 4px; }
 @font-face {
   font-family: 'League Spartan';
-  src: url('fonts/league-spartan.woff2') format('woff2');
+  src: url('../fonts/league-spartan.woff2') format('woff2');
   font-weight: 100 900;
   font-display: swap;
 }
