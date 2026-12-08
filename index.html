@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html>
 <head>
+	<meta name="viewport" content="width=device-width, initial-scale=1" />
 	<title>Zack Wilson</title>
 	<meta http-equiv="content-type" content="text/html;charset=utf-8" />
 	<link rel="icon" href="data:,">
@@ -189,7 +190,7 @@ data-image="media/innsbruck.png"
 	</ul>
 </div>
 
-<div class="portfolio-overlay" id="portfolioOverlay">
+<dialog class="portfolio-overlay" id="portfolioOverlay" aria-labelledby="modalTitle">
 
 	<button class="close-modal" id="closeModal" aria-label="Close overlay">×</button>
 
@@ -205,11 +206,11 @@ data-image="media/innsbruck.png"
 			<div id="modalDescription"></div>
 		</div>
 		<div class="portfolio-image-wrap">
-			<img class="modal-image-ghost" id="modalImageGhost" src="" alt="" />
+
 			<img id="modalImage" src="" alt="" />
 		</div>
 	</div>
-</div>
+</dialog>
 
 </div>
 

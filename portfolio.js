@@ -1,163 +1,66 @@
 document.addEventListener("DOMContentLoaded", () => {
-  const items = document.querySelectorAll(".portfolio-item");
-  const overlay = document.getElementById("portfolioOverlay");
-  const closeModal = document.getElementById("closeModal");
-
-  const modalImage = document.getElementById("modalImage");
-  const modalImageGhost = document.getElementById("modalImageGhost");
-  const modalTitle = document.getElementById("modalTitle");
-  const modalYear = document.getElementById("modalYear");
-  const modalDescription = document.getElementById("modalDescription");
-  const modalDetails = document.querySelector(".portfolio-details");
-  const modalClient = document.getElementById("modalClient");
-  const modalRole = document.getElementById("modalRole");
-  const modalTools = document.getElementById("modalTools");
-
   const track = document.querySelector(".portfolio-track");
+  const overlay = document.getElementById("portfolioOverlay");
+  const closeButton = document.getElementById("closeModal");
+  const modalImage = document.getElementById("modalImage");
   const desktopQuery = window.matchMedia("(min-width: 769px)");
-
-  let activeThumb = null;
+  let activeItem = null;
+  let pagePosition = 0;
+  let bodyStyles = "";
 
   function openOverlay(item) {
-    const thumb = item.querySelector("img");
-    const thumbRect = thumb.getBoundingClientRect();
-
-    activeThumb = thumb;
-
+    if (overlay.open) return;
+    activeItem = item;
     modalImage.src = item.dataset.image;
     modalImage.alt = item.dataset.title;
-    modalTitle.textContent = item.dataset.title;
-    modalYear.textContent = item.dataset.year;
-    modalClient.textContent = item.dataset.client || "";
-    modalRole.textContent = item.dataset.role || "";
-    modalTools.textContent = item.dataset.tools || "";
-    modalDescription.innerHTML = item.dataset.description;
-
-    modalImage.classList.remove("visible");
-    modalDetails.classList.remove("visible");
-
-    modalImageGhost.src = item.dataset.image;
-    modalImageGhost.alt = item.dataset.title;
-    modalImageGhost.style.top = `${thumbRect.top}px`;
-    modalImageGhost.style.left = `${thumbRect.left}px`;
-    modalImageGhost.style.width = `${thumbRect.width}px`;
-    modalImageGhost.style.height = `${thumbRect.height}px`;
-    modalImageGhost.style.opacity = "1";
-    modalImageGhost.style.transition = "none";
-
-    overlay.classList.add("active");
-    document.body.style.overflow = "hidden";
-
-    requestAnimationFrame(() => {
-      const finalRect = modalImage.getBoundingClientRect();
-
-      modalImageGhost.style.transition =
-      "top 320ms ease, left 320ms ease, width 320ms ease, height 320ms ease, opacity 180ms ease";
-
-      modalImageGhost.style.top = `${finalRect.top}px`;
-      modalImageGhost.style.left = `${finalRect.left}px`;
-      modalImageGhost.style.width = `${finalRect.width}px`;
-      modalImageGhost.style.height = `${finalRect.height}px`;
-
-      setTimeout(() => {
-        modalImage.classList.add("visible");
-        modalDetails.classList.add("visible");
-        modalImageGhost.style.opacity = "0";
-      }, 280);
-
-      setTimeout(() => {
-        modalImageGhost.style.transition = "none";
-      }, 360);
-    });
-  }
-
-  function closeOverlay() {
-    if (!overlay.classList.contains("active")) return;
-
-    const detailsWereVisible = modalDetails.classList.contains("visible");
-    modalImage.classList.remove("visible");
-    modalDetails.classList.remove("visible");
-
-    if (!activeThumb) {
-      overlay.classList.remove("active");
-      document.body.style.overflow = "";
-      return;
+    for (const [id, field] of Object.entries({
+      modalTitle: "title", modalYear: "year", modalClient: "client",
+      modalRole: "role", modalTools: "tools",
+    })) {
+      document.getElementById(id).textContent = item.dataset[field] || "";
     }
+    // Descriptions are authored locally in index.html.
+    document.getElementById("modalDescription").innerHTML = item.dataset.description;
 
-    const finalRect = modalImage.getBoundingClientRect();
-    const thumbRect = activeThumb.getBoundingClientRect();
-
-    modalImageGhost.src = modalImage.src;
-    modalImageGhost.alt = modalImage.alt;
-    modalImageGhost.style.opacity = "1";
-    modalImageGhost.style.top = `${finalRect.top}px`;
-    modalImageGhost.style.left = `${finalRect.left}px`;
-    modalImageGhost.style.width = `${finalRect.width}px`;
-    modalImageGhost.style.height = `${finalRect.height}px`;
-    modalImageGhost.style.transition = "none";
-
-    requestAnimationFrame(() => {
-      modalImageGhost.style.transition =
-      "top 280ms ease, left 280ms ease, width 280ms ease, height 280ms ease, opacity 180ms ease";
-
-      modalImageGhost.style.top = `${thumbRect.top}px`;
-      modalImageGhost.style.left = `${thumbRect.left}px`;
-      modalImageGhost.style.width = `${thumbRect.width}px`;
-      modalImageGhost.style.height = `${thumbRect.height}px`;
-
-      setTimeout(() => {
-        overlay.classList.remove("active");
-        document.body.style.overflow = "";
-        modalImageGhost.style.opacity = "0";
-      }, 260);
-
-      setTimeout(() => {
-        modalImageGhost.style.transition = "none";
-        modalImageGhost.src = "";
-      }, 320);
+    pagePosition = window.scrollY;
+    bodyStyles = document.body.style.cssText;
+    // A fixed body also prevents background scrolling in mobile Safari.
+    Object.assign(document.body.style, {
+      position: "fixed", top: `-${pagePosition}px`, width: "100%",
     });
+    overlay.showModal();
+    overlay.scrollTop = 0;
+    closeButton.focus({ preventScroll: true });
   }
 
-  function shouldTranslateWheelToHorizontal() {
-    if (!track) return false;
-    if (overlay.classList.contains("active")) return false;
-    if (!desktopQuery.matches) return false;
-
-    const isHorizontallyScrollable = track.scrollWidth > track.clientWidth;
-    return isHorizontallyScrollable;
-  }
-
-  items.forEach((item) => {
+  document.querySelectorAll(".portfolio-item").forEach((item) => {
     item.addEventListener("click", () => openOverlay(item));
   });
-
-  closeModal.addEventListener("click", closeOverlay);
-
-  overlay.addEventListener("click", (event) => {
-    if (event.target === overlay) {
-      closeOverlay();
-    }
+  closeButton.addEventListener("click", () => overlay.close());
+  // Native dialog handles Escape, focus trapping, and inert background content.
+  overlay.addEventListener("close", () => {
+    document.body.style.cssText = bodyStyles;
+    window.scrollTo({ top: pagePosition, behavior: "instant" });
+    activeItem?.focus({ preventScroll: true });
   });
 
-  document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape") {
-      closeOverlay();
-    }
-  });
-
-  document.addEventListener(
-    "wheel",
-    (event) => {
-      if (!shouldTranslateWheelToHorizontal()) return;
-
-      const mostlyVerticalIntent =
-        Math.abs(event.deltaY) > Math.abs(event.deltaX);
-
-      if (!mostlyVerticalIntent) return;
-
-      event.preventDefault();
-      track.scrollLeft += event.deltaY;
-    },
-    { passive: false }
-  );
+  document.addEventListener("wheel", (event) => {
+    if (!desktopQuery.matches || overlay.open || event.ctrlKey || event.shiftKey) return;
+    const bounds = track.getBoundingClientRect();
+    const headerBottom = document.querySelector(".header").getBoundingClientRect().bottom;
+    if (bounds.bottom <= headerBottom || bounds.top >= window.innerHeight) return;
+    // Leave horizontal trackpad gestures and browser zoom to the browser.
+    if (Math.abs(event.deltaX) >= Math.abs(event.deltaY)) return;
+    const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? track.clientWidth : 1;
+    const delta = event.deltaY * unit;
+    const maxScroll = track.scrollWidth - track.clientWidth;
+    const canScroll = delta > 0 ? track.scrollLeft < maxScroll - 1 : track.scrollLeft > 1;
+    // At either end, vertical scrolling continues down/up the page.
+    if (!canScroll || !event.cancelable) return;
+    event.preventDefault();
+    const previous = track.scrollLeft;
+    track.scrollLeft = Math.max(0, Math.min(maxScroll, previous + delta));
+    const remainder = delta - (track.scrollLeft - previous);
+    if (remainder) window.scrollBy({ top: remainder, behavior: "instant" });
+  }, { passive: false });
 });

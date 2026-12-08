@@ -1,5 +1,10 @@
 @charset "UTF-8";
 /* CSS Document */
+*, *::before, *::after { box-sizing: border-box; }
+html { scrollbar-gutter: stable; }
+img, video { max-width: 100%; height: auto; }
+a, p, li { overflow-wrap: anywhere; }
+:focus-visible { outline: 2px solid #017B76; outline-offset: 4px; }
 @font-face {
   font-family: 'League Spartan';
   src: url('fonts/league-spartan.woff2') format('woff2');
@@ -8,6 +13,7 @@
 }
 
 body {
+	margin: 0;
 	font-family: "League Spartan", sans-serif;
 	line-height: 1.2em;
 	font-size: 100%;
@@ -65,6 +71,7 @@ hr {
 	width: 50%;
 }
 .header {
+	width: 100%;
 	position: sticky;
   top: 0;
 	display: flex;
@@ -95,6 +102,7 @@ hr {
 #outermostwrapper {
 	text-align: left;
 	max-width: 900px;
+	width: calc(100% - 2rem);
 	margin-right: auto;
 	margin-left: auto;
 	position: relative;
@@ -106,24 +114,22 @@ hr {
 /* Mobile */
 @media (max-width: 768px) {
 	.header {
-		flex-direction: column;
-		align-items: flex-start;
+		align-items: center;
 		gap: 0.5em;
-		padding: 0 0 0 0;
+		padding: 1rem 0;
 }
 
 	.nav {
-		flex-direction: column;
+		flex-direction: row;
 		gap: 0.5em;
 		align-items: flex-start;
 	}
 
 	.nav a {
-		padding: 0 0.5em 0.5em 0;
+		padding: 0.75rem 0.5rem;
 	}
 	#outermostwrapper {
-		width: 100%;
-		padding: 0 1em 0 1em;
+		padding: 0;
 		z-index: 0;
 	}
 }

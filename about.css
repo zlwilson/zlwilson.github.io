@@ -21,10 +21,12 @@
 
 #about-text {
 	flex: 3;
+	min-width: 0;
 }
 
 #about-image {
 	flex: 2;
+	min-width: 0;
 }
 
 #about-image img {
@@ -66,7 +68,14 @@
 	#about-me {
 		flex-direction: column-reverse;
 		align-items: stretch;
+		gap: 1.5em;
 	}
+	#about-image {
+		width: min(100%, 400px);
+		align-self: center;
+	}
+	#links { flex-wrap: wrap; gap: 1.5em; }
+	.link-box { flex: 1 1 12rem; }
 
 	#caption {
 
