@@ -73,17 +73,19 @@ hr {
 .header {
 	width: 100%;
 	position: sticky;
-  top: 0;
+	top: 0;
+	padding: 2em 0;
+	background: white;
+	z-index: 1000;
+}
+.header-inner {
+	width: calc(100% - 2rem);
+	max-width: 900px;
+	margin-inline: auto;
 	display: flex;
 	align-items: center;
 	justify-content: space-between;
 	flex-wrap: wrap;
-	padding: 2em 0 2em 0;
-	max-width: 900px;
-	margin-left: auto;
-	margin-right: auto;
-	background: white;
-	z-index: 1000;
 }
 .nav {
 	display: flex;
@@ -114,10 +116,11 @@ hr {
 /* Mobile */
 @media (max-width: 768px) {
 	.header {
-		align-items: center;
-		gap: 0.5em;
 		padding: 1rem 0;
-}
+	}
+	.header-inner {
+		gap: 0.5em;
+	}
 
 	.nav {
 		flex-direction: row;
